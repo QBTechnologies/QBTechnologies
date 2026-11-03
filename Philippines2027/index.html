@@ -144,6 +144,11 @@ h1{font:700 clamp(22px,3.2vw,30px)/1.1 var(--f-display);letter-spacing:-.01em;ma
 .total small{display:block;font-size:11.5px;color:var(--ink-3)}
 .hotel .price{display:block}
 .hrow{display:grid;gap:4px}
+.otherbox{display:grid;gap:8px;padding:10px 12px 12px 46px;margin-top:-6px;border:1px solid var(--accent);border-top:0;border-radius:0 0 10px 10px;background:var(--accent-soft)}
+.otherbox label{display:grid;gap:3px;font-size:12px;color:var(--ink-2)}
+.otherbox input{font:inherit;font-size:14px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);width:100%}
+.otherbox .hint{font-size:12px;color:var(--warn);min-height:1em}
+.hrow.other.on .opt{border-radius:10px 10px 0 0}
 .maplink{justify-self:end;font-size:12.5px;font-weight:600;color:var(--accent);text-decoration:underline;text-underline-offset:2px;padding:0 4px}
 .pill{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--surface-2);color:var(--ink-2)}
 .opt.same{border-left:4px solid var(--same);padding-left:9px}
@@ -269,27 +274,36 @@ const STEPS=[
   {id:'h3',stop:2,kind:'hotel', title:'Choose your Cebu hotel'}
 ];
 /* Sample hotels — placeholders until the real list arrives */
-const AIRPORT={h1:{code:'IAO',lat:9.85889,lng:126.01389},h2:{code:'ENI',lat:11.20194,lng:119.41694}};
+const AIRPORT={h1:{code:'IAO',lat:9.85889,lng:126.01389},h2:{code:'ENI',lat:11.20194,lng:119.41694},h3:{code:'CEB',lat:10.3075,lng:123.9795}};
 const kmTo=(a,b)=>{const R=6371,r=Math.PI/180,dl=(b.lat-a.lat)*r,dg=(b.lng-a.lng)*r;const x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x));};
 const mapsURL=h=>`https://www.google.com/maps/d/viewer?mid=1tGh-Jcp9MF0EvxJlfWxTkwg3mkW7aHA&ll=${h.lat},${h.lng}&z=17`; // Reggie's “Philippines 2027” My Maps, centred on the pin
 const HOTELS={
-  /* From Reggie's "Philippines 2027" Google My Maps export (names + pin locations) */
+  /* From Reggie's "Philippines 2027" Google My Maps (bed-icon pins only; restaurant-icon pins left out), refreshed 2026-11-02 */
   h1:[
-    {id:'isla-cabana',name:'Isla Cabana Resort',lat:9.7899365,lng:126.1632829,note:'“The best place to stay”'}],
+    {id:"siargao-island-villas",name:"Siargao Island Villas",lat:9.7960169,lng:126.1608957},
+    {id:"isla-cabana",name:"Isla Cabana Resort",lat:9.7899365,lng:126.1632829,note:"“The best place to stay”"},
+    {id:"takbo",name:"Takbo Beach Resort",lat:9.7952059,lng:126.1614273},
+    {id:"kaza",name:"The Kaza Siargao Boutique Hotel",lat:9.7926211,lng:126.1620714},
+    {id:"vivo-inn",name:"Vivo Inn Siargao",lat:9.792386,lng:126.1609878},
+    {id:"palaka",name:"Palaka Resort",lat:9.7907891,lng:126.1616529},
+    {id:"romantic-beach-villas",name:"Romantic Beach Villas Restaurant & Bar",lat:9.7896564,lng:126.1634376},
+    {id:"shats",name:"Shat's Guest House",lat:9.7891753,lng:126.162406},
+    {id:"henry-kermit",name:"The Henry Resort at Kermit Siargao",lat:9.7877856,lng:126.1604406},
+    {id:"isla-linaw",name:"Isla Linaw Siargao",lat:9.785664,lng:126.1598897},
+    {id:"marco-suites",name:"Marco Suites Siargao",lat:9.785299,lng:126.160359},
+    {id:"patricks",name:"Patrick's on the Beach Resort Siargao",lat:9.7841767,lng:126.1600834}],
   h2:[
-    {id:'funny-lion',name:'The Funny Lion - El Nido',lat:11.1829821,lng:119.3932366},
-    {id:'piece-lio',name:'Piece Lio, El Nido',lat:11.206496,lng:119.4173195},
-    {id:'lihim',name:'Lihim Resorts',lat:11.1921225,lng:119.3974226},
-    {id:'vellago',name:'Vellago Resort',lat:11.1743006,lng:119.3782025},
-    {id:'seda-lio',name:'Seda Lio',lat:11.2114257,lng:119.418312},
-    {id:'karuna',name:'Karuna El Nido Villas',lat:11.1651045,lng:119.4001664},
-    {id:'morgan',name:'Morgan Villas Boutique Hotel',lat:11.1861871,lng:119.3925705},
-    {id:'hannas',name:'Hanna’s Inn & Rooftop Lounge',lat:11.1796033,lng:119.3856478},
-    {id:'inigtan-lio',name:'Inigtan Lio | Bamboo Cottages and Villas',lat:11.19187,lng:119.4373075}],
+    {id:"funny-lion",name:"The Funny Lion - El Nido",lat:11.1829821,lng:119.3932366},
+    {id:"piece-lio",name:"Piece Lio, El Nido",lat:11.206496,lng:119.4173195},
+    {id:"lihim",name:"Lihim Resorts",lat:11.1921225,lng:119.3974226},
+    {id:"vellago",name:"Vellago Resort",lat:11.1743006,lng:119.3782025},
+    {id:"seda-lio",name:"Seda Lio",lat:11.2114257,lng:119.418312},
+    {id:"karuna",name:"Karuna El Nido Villas",lat:11.1651045,lng:119.4001664},
+    {id:"morgan",name:"Morgan Villas Boutique Hotel",lat:11.1861871,lng:119.3925705},
+    {id:"hannas",name:"Hanna’s Inn & Rooftop Lounge",lat:11.1796033,lng:119.3856478},
+    {id:"inigtan-lio",name:"Inigtan Lio | Bamboo Cottages and Villas",lat:11.19187,lng:119.4373075}],
   h3:[
-    {id:'c1',name:'Sample island resort',area:'Mactan · near the airport',price:8000,note:'Beach club, airport shuttle'},
-    {id:'c2',name:'Sample city hotel',area:'Cebu IT Park',price:4200,note:'Rooftop pool, restaurants nearby'},
-    {id:'c3',name:'Sample budget hotel',area:'Mactan · Lapu-Lapu City',price:1900,note:'10 min to airport'}]
+    {id:"radisson-blu",name:"Radisson Blu Hotel, Cebu",lat:10.3098183,lng:123.9194217}],
 };
 
 const $=s=>document.querySelector(s);
@@ -319,6 +333,9 @@ function choose(stepId,val){
   if(locked)return;
   plan={...plan,[stepId]:val};
   render();
+  persist();
+}
+function persist(){
   if(!dbRef){try{localStorage.setItem('ph27-plan',JSON.stringify(plan));setSave('saved','Saved on this device');}catch(e){setSave('local','Not saved · this browser blocks storage');}return;}
   if(!canWrite){setSave('local','View only · your picks aren\'t saved');return;}
   setSave('saving','Saving…');
@@ -329,7 +346,12 @@ function choose(stepId,val){
 }
 
 /* ---------- derived ---------- */
-const done=id=>!!plan[id]&&(id[0]!=='h'||HOTELS[id].some(h=>h.id===plan[id].id));
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// a hotel pick: one of the map's hotels, or {id:'other',name,link} typed by the visitor
+function hotelOf(stepId){const p=plan[stepId];if(!p)return null;
+  if(p.id==='other')return (p.name||'').trim()?{id:'other',name:p.name.trim(),link:(p.link||'').trim(),other:true}:null;
+  return HOTELS[stepId].find(h=>h.id===p.id)||null;}
+const done=id=>!!plan[id]&&(id[0]!=='h'||!!hotelOf(id));
 function stayDates(i){ // hotel step index (0..2) -> {in,out}
   const fin=plan[['f1','f2','f3'][i]], fout=plan[['f2','f3',null][i]];
   return {in:fin?fin.date:null,out:fout?fout.date:null};
@@ -338,7 +360,7 @@ function stepSub(s){
   const p=plan[s.id];
   if(!p) return s.kind==='flight'?'Pick a flight':'Pick a hotel';
   if(s.kind==='flight'){const o=toObj(p.row);return short(p.date)+' · '+o.dep+'→'+o.arr;}
-  const h=HOTELS[s.id].find(x=>x.id===p.id);return h?h.name:'Chosen';
+  const h=hotelOf(s.id);return h?esc(h.name):'Pick a hotel';
 }
 
 /* ---------- render: nav ---------- */
@@ -431,7 +453,7 @@ function segBar(o,wait,maxT){
 }
 function renderHotel(s){
   const i=+s.id[1]-1, d=stayDates(i), pick=plan[s.id];
-  const n=d.in&&d.out?nights(d.in,d.out):null, fromMap=s.id!=='h3', ap=AIRPORT[s.id];
+  const n=d.in&&d.out?nights(d.in,d.out):null, fromMap=true, ap=AIRPORT[s.id];
   return `
   <div class="note">${fromMap?`<b>From your “Philippines 2027” map.</b> ${HOTELS[s.id].length} place${HOTELS[s.id].length===1?'':'s'} pinned for ${STOPS[i].name}. Distances are straight-line from ${ap.code} airport.`
     :`<b>Sample options.</b> Your map has no Cebu pins yet. Add some and these will be replaced.`}</div>
@@ -445,6 +467,18 @@ function renderHotel(s){
    </button>
    ${h.lat?`<a class="maplink" href="${mapsURL(h)}" target="_blank" rel="noopener">Open in My Maps ↗</a>`:''}
   </div>`).join('')}
+  ${(()=>{const o=pick&&pick.id==='other'?pick:null;return `<div class="hrow other${o?' on':''}">
+   <button class="opt hotel" type="button" role="radio" aria-checked="${!!o}" data-hotel="other">
+     <span class="radio"></span>
+     <span><span class="name">Somewhere else</span><span class="area">Found a place that isn't on the list? Add it here.</span></span>
+     <span class="total"></span>
+   </button>
+   ${o?`<div class="otherbox">
+     <label for="otherName">Hotel name<input id="otherName" value="${esc(o.name||'')}" placeholder="e.g. Mad Monkey Siargao" autocomplete="off" ${locked?'disabled':''}></label>
+     <label for="otherLink">Link (optional)<input id="otherLink" type="url" value="${esc(o.link||'')}" placeholder="Booking.com, Airbnb or Google Maps link" autocomplete="off" ${locked?'disabled':''}></label>
+     <span class="hint" id="otherHint">${(o.name||'').trim()?'':'Type the hotel name to complete this step.'}</span>
+   </div>`:''}
+  </div>`;})()}
   </div>`;
 }
 /* ---------- Manila timeline (one control: arrival + latest departure) ---------- */
@@ -568,9 +602,9 @@ function formParams(name,email){
   [0,1,2].forEach(i=>{
     const fs=STEPS[i*2], fp=plan[fs.id], ht=hotelText(i), k='s'+(i+1);
     p[F[k+'date']]=longDay(fp.date); p[F[k+'fl']]=legsText(fp,fs.from,fs.to); p[F[k+'arr']]=toObj(fp.row).arr;
-    p[F[k+'hotel']]=ht.h.name;
+    p[F[k+'hotel']]=ht.h.other?`${ht.h.name} (not on list)${ht.h.link?' – '+ht.h.link:''}`:ht.h.name;
     p[F[k+'stay']]=ht.d.out?`${fmtDay(ht.d.in)} – ${longDay(ht.d.out)} (${nights(ht.d.in,ht.d.out)} nights)`:`From ${longDay(ht.d.in)} (check-out not set)`;
-    full[fs.id]={date:fp.date,row:fp.row}; full[STEPS[i*2+1].id]={id:plan[STEPS[i*2+1].id].id,name:ht.h.name};
+    full[fs.id]={date:fp.date,row:fp.row}; full[STEPS[i*2+1].id]=ht.h.other?{id:'other',name:ht.h.name,link:ht.h.link}:{id:ht.h.id,name:ht.h.name};
   });
   p[F.full]=JSON.stringify(full);
   return p;
@@ -620,7 +654,7 @@ async function submitPlan(){
 function flightText(p){const o=toObj(p.row);
   return o.via?`${fmtDay(p.date)} · ${o.f1} (${o.a1}) ${o.dep}→${o.arr1} ${o.via}, then ${o.f2} (${o.a2}) ${o.dep2}→${o.arr} · ${dur(o.total)}`
              :`${fmtDay(p.date)} · ${o.f1} (${o.a1}) ${o.dep}→${o.arr} · nonstop ${dur(o.total)}`;}
-function hotelText(i){const s=STEPS[i*2+1],p=plan[s.id];if(!p)return null;const h=HOTELS[s.id].find(x=>x.id===p.id);if(!h)return null;const d=stayDates(i);
+function hotelText(i){const s=STEPS[i*2+1];const h=hotelOf(s.id);if(!h)return null;const d=stayDates(i);
   return {h,d};}
 function renderSum(){
   const cards=STOPS.map((st,i)=>{
@@ -629,7 +663,7 @@ function renderSum(){
     if(fp){const o=toObj(fp.row);fHtml=`<div class="val"><b>${fmtDay(fp.date)}</b> · ${o.dep} → ${o.arr}</div>
       <div class="val mono">${o.via?`${o.f1} ${o.dep}–${o.arr1} ${o.via} · ${o.f2} ${o.dep2}–${o.arr}`:`${o.f1} ${o.dep}–${o.arr} nonstop`}</div>`;}
     let hHtml='<span class="todo">Not chosen yet</span>';
-    if(ht){hHtml=`<div class="val"><b>${ht.h.name}</b></div><div class="val">${ht.d.in?fmtDay(ht.d.in):'?'} → ${ht.d.out?fmtDay(ht.d.out):'check-out not set'}${ht.d.in&&ht.d.out?` · ${nights(ht.d.in,ht.d.out)} nights`:''}</div>`;}
+    if(ht){hHtml=`<div class="val"><b>${esc(ht.h.name)}</b>${ht.h.other?' <span class="pill">not on the list</span>':''}</div><div class="val">${ht.d.in?fmtDay(ht.d.in):'?'} → ${ht.d.out?fmtDay(ht.d.out):'check-out not set'}${ht.d.in&&ht.d.out?` · ${nights(ht.d.in,ht.d.out)} nights`:''}</div>`;}
     return `<div class="card" style="--c:var(--${st.key});--soft:var(--${st.key}-soft)">
       <h3>${st.name}</h3>
       <div class="row"><span class="lbl">Book your flight using</span>${fHtml}<button class="edit" type="button" data-go="${i*2}">${locked?'View':fp?'Change':'Choose'} flight</button></div>
@@ -676,7 +710,10 @@ document.addEventListener('click',e=>{
   if(t.dataset.more){ui.shown[t.dataset.more]=(ui.shown[t.dataset.more]||20)+20;return renderWork();}
   if(t.dataset.pick){const s=STEPS[cur],[d]=t.dataset.pick.split('|');const row=DATA[s.id][d].find(r=>rowKey(d,r)===t.dataset.pick);
     return choose(s.id,{date:d,row});}
-  if(t.dataset.hotel){return choose(STEPS[cur].id,{id:t.dataset.hotel});}
+  if(t.dataset.hotel){const id=STEPS[cur].id;
+    if(t.dataset.hotel==='other'){const prev=plan[id]&&plan[id].id==='other'?plan[id]:{id:'other',name:'',link:''};choose(id,prev);
+      setTimeout(()=>{const el=document.getElementById('otherName');if(el&&!el.value)el.focus();},0);return;}
+    return choose(id,{id:t.dataset.hotel});}
   if(t.id==='subLink'&&!locked){setTimeout(lockTab,0);return;}
   if(t.id==='copyBtn'){const txt=summaryText();
     const ok=()=>{t.textContent='Copied';setTimeout(()=>t.textContent='Copy',1500);};
@@ -686,7 +723,16 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
 });
+let otherTimer=0;
 document.addEventListener('input',e=>{
+  if((e.target.id==='otherName'||e.target.id==='otherLink')&&!locked){
+    const id=STEPS[cur].id; plan={...plan,[id]:{id:'other',name:$('#otherName').value,link:$('#otherLink').value}};
+    const ok=done(id); $('#otherHint').textContent=ok?'':'Type the hotel name to complete this step.';
+    $('#mNext').disabled=!ok; const wb=document.querySelector('.work .nav .btn.primary'); if(wb)wb.disabled=!ok;
+    if(ok)$('#mNext').textContent=cur===5?'See summary':'Continue'; else $('#mNext').textContent='Pick a hotel';
+    renderNav(); renderSum();
+    clearTimeout(otherTimer); otherTimer=setTimeout(persist,600); // one save per pause in typing
+    return;}
   if(e.target.id==='subName'||e.target.id==='subEmail'){sub.name=$('#subName').value;sub.email=$('#subEmail').value;keepSub();updateSubmit();}
 });
 document.addEventListener('submit',e=>{if(e.target.id==='submitBox'){e.preventDefault();if(!$('#subBtn').disabled&&!IN_CLAUDE)submitPlan();}});
