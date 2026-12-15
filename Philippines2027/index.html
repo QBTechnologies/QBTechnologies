@@ -5,6 +5,7 @@
 <style>
 /* Layout: three-pane planner (steps | workspace | booking summary); collapses to one column with a sticky action bar on phones */
 :root{
+  --bad:#c62828;
   --bg:#f3f6f5; --surface:#ffffff; --surface-2:#e9efed; --line:#d5dfdc;
   --ink:#13211f; --ink-2:#4d605c; --ink-3:#7d8f8b;
   --accent:#0b6e6a; --accent-ink:#ffffff; --accent-soft:#d6ecea;
@@ -18,6 +19,7 @@
   --r:12px;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bad:#ff6b6b;
   --bg:#0e1716; --surface:#152220; --surface-2:#1c2c29; --line:#2a3d39;
   --ink:#e6efed; --ink-2:#a7bab6; --ink-3:#748985;
   --accent:#4fc1b8; --accent-ink:#06201e; --accent-soft:#173a37;
@@ -28,6 +30,7 @@
   color-scheme:dark;
 }}
 :root[data-theme="dark"]{
+  --bad:#ff6b6b;
   --bg:#0e1716; --surface:#152220; --surface-2:#1c2c29; --line:#2a3d39;
   --ink:#e6efed; --ink-2:#a7bab6; --ink-3:#748985;
   --accent:#4fc1b8; --accent-ink:#06201e; --accent-soft:#173a37;
@@ -54,14 +57,14 @@ h1{font:700 clamp(22px,3.2vw,30px)/1.1 var(--f-display);letter-spacing:-.01em;ma
 .save i{width:8px;height:8px;border-radius:50%;background:var(--ink-3);display:inline-block}
 .save[data-s="saved"] i{background:var(--ok)}.save[data-s="saving"] i{background:var(--warn)}.save[data-s="local"] i{background:var(--warn)}
 .progress{display:grid;gap:6px}
-.bar{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.bar{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .bar span{height:8px;border-radius:4px;background:var(--surface-2);border:1px solid var(--line);transition:background .25s}
 .bar span.done{background:var(--accent);border-color:var(--accent)}
 .bar span.cur{box-shadow:0 0 0 2px var(--accent) inset}
 .plabel{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2)}
 
 /* Three panes */
-.layout{display:grid;gap:16px;grid-template-columns:220px minmax(0,1fr) 300px;align-items:start}
+.layout{display:grid;gap:16px;grid-template-columns:220px minmax(0,1fr);align-items:start}
 .pane{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);min-width:0}
 
 /* Step nav */
@@ -110,6 +113,11 @@ h1{font:700 clamp(22px,3.2vw,30px)/1.1 var(--f-display);letter-spacing:-.01em;ma
 .lay{background:repeating-linear-gradient(135deg,var(--accent) 0 2px,var(--accent-soft) 2px 6px)}
 .wait{background:var(--mnl)}
 .seg-txt{font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.seg-key{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.seg-key span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.seg-key .sw{width:10px;height:10px;border-radius:2px;flex:none}
+.arrhead{font:700 clamp(18px,2.4vw,22px)/1.2 var(--f-display);color:var(--ink);text-wrap:balance}
+.cair{display:block;font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:2px}
 .tl{grid-column:1 / -1;padding-bottom:6px}
 .tl-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--ink-2)}
 .tl-head b{font-family:var(--f-mono);font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
@@ -151,8 +159,6 @@ h1{font:700 clamp(22px,3.2vw,30px)/1.1 var(--f-display);letter-spacing:-.01em;ma
 .hrow.other.on .opt{border-radius:10px 10px 0 0}
 .maplink{justify-self:end;font-size:12.5px;font-weight:600;color:var(--accent);text-decoration:underline;text-underline-offset:2px;padding:0 4px}
 .pill{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--surface-2);color:var(--ink-2)}
-.opt.same{border-left:4px solid var(--same);padding-left:9px}
-.pill.same{background:var(--same-soft);color:var(--same);margin-left:6px;vertical-align:2px}
 .pill.best{background:var(--accent);color:var(--accent-ink)}
 .more{justify-self:center;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 16px;cursor:pointer;font-size:13px}
 .empty{padding:22px;text-align:center;color:var(--ink-2);background:var(--surface-2);border-radius:10px;font-size:14px}
@@ -197,8 +203,38 @@ body.locked .tl-track{pointer-events:none;opacity:.55}
 .row .edit{justify-self:start;font-size:12.5px;font-weight:600;color:var(--accent);cursor:pointer;background:none;border:0;padding:2px 0;text-decoration:underline;text-underline-offset:2px}
 details.sum-m{display:none}
 
-/* Mobile action bar */
-.actionbar{display:none}
+/* Back / Continue bar: pinned to the bottom at every width */
+.work .nav{display:none}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.actionbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;gap:10px;align-items:center;justify-content:space-between;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(19,33,31,.08);
+  padding:10px max(16px,env(safe-area-inset-right,0px),calc((100vw - 1280px) / 2)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px),calc((100vw - 1280px) / 2))}
+.actionbar .btn{min-width:150px}
+/* Step instructions card */
+.help{display:grid;gap:4px;background:var(--accent-soft);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.help h4{margin:0 0 2px;font:700 clamp(17px,2vw,19px)/1.25 var(--f-display);color:var(--ink);text-wrap:balance}
+.help p{margin:0;font-size:13.5px;color:var(--ink-2);max-width:65ch}
+.miss{grid-column:2 / -1;grid-row:3;margin-top:4px;color:var(--bad);font-weight:700;font-size:13.5px;line-height:1.35}
+/* Step 7: review and submit */
+.rv{display:grid;gap:12px}
+.rv-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rv-head h4{margin:0;font:700 17px/1.2 var(--f-display)}
+.rv-stop{display:grid;gap:10px;border-left:4px solid var(--c);background:var(--soft);border-radius:10px;padding:12px 14px}
+.rv-stop h5{margin:0;font:700 16px/1.2 var(--f-display);display:flex;align-items:center;gap:8px}
+.rv-item{display:grid;gap:3px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.rv-lbl{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.rv-line{font-size:14px;color:var(--ink)}
+.rv-line.sub{font-size:13px;color:var(--ink-2)}
+.rv-line .mono{font-size:13px}
+.rv-item .edit{justify-self:start;font-size:12.5px;font-weight:600;color:var(--accent);cursor:pointer;background:none;border:0;padding:2px 0;text-decoration:underline;text-underline-offset:2px}
+.rv-item .maplink{justify-self:start;padding:0}
+.rv-todo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px;color:var(--ink-2)}
+.rv-todo .btn{padding:6px 12px;font-size:13px}
+.rv .submit{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--surface);max-width:420px}
+.help h5{margin:6px 0 0;font:600 13px/1.3 var(--f-body);color:var(--ink)}
+.help ol{margin:2px 0 0;padding-left:20px;display:grid;gap:3px;font-size:13.5px;color:var(--ink);font-weight:500;max-width:65ch}
+.help ul{margin:0;padding-left:18px;display:grid;gap:3px;font-size:13.5px;color:var(--ink-2);max-width:65ch}
+.help .tri{display:inline-block;width:12px;height:10px;background:var(--accent);clip-path:polygon(0 0,100% 0,50% 100%);vertical-align:middle;margin:0 2px}
+.help .sw{width:18px;height:6px;border-radius:3px;vertical-align:middle;margin:0 2px}
 
 @media (max-width:1080px){
   .layout{grid-template-columns:200px minmax(0,1fr)}
@@ -248,7 +284,6 @@ details.sum-m{display:none}
   <div class="layout">
     <nav class="pane steps" id="steps" aria-label="Steps"></nav>
     <main class="pane work" id="work" aria-live="polite"></main>
-    <div class="sumwrap"><aside class="pane sum" id="sum" aria-label="Booking summary"></aside></div>
   </div>
 </div>
 
@@ -263,7 +298,8 @@ const DATA={"f1":{"2027-06-05":[["03:40","5J563","Cebu Pacific","CEB","05:20","0
 const STOPS=[
   {key:'iao',name:'Siargao',code:'IAO'},
   {key:'eni',name:'El Nido',code:'ENI'},
-  {key:'ceb',name:'Cebu',code:'CEB'}
+  {key:'ceb',name:'Cebu',code:'CEB'},
+  {key:'accent',name:'Submit',code:''}
 ];
 const STEPS=[
   {id:'f1',stop:0,kind:'flight',title:'Fly Manila → Siargao',route:'MNL → IAO · 1 stop',from:'MNL',to:'IAO',sliders:true},
@@ -271,7 +307,8 @@ const STEPS=[
   {id:'f2',stop:1,kind:'flight',title:'Fly Siargao → El Nido',route:'IAO → ENI · 1 stop',from:'IAO',to:'ENI',byFrom:'Siargao'},
   {id:'h2',stop:1,kind:'hotel', title:'Choose your El Nido hotel'},
   {id:'f3',stop:2,kind:'flight',title:'Fly El Nido → Cebu',route:'ENI → CEB · nonstop',from:'ENI',to:'CEB',direct:true,byFrom:'El Nido'},
-  {id:'h3',stop:2,kind:'hotel', title:'Choose your Cebu hotel'}
+  {id:'h3',stop:2,kind:'hotel', title:'Choose your Cebu hotel'},
+  {id:'rv',stop:3,kind:'review',title:'Review and submit'}
 ];
 /* Sample hotels — placeholders until the real list arrives */
 const AIRPORT={h1:{code:'IAO',lat:9.85889,lng:126.01389},h2:{code:'ENI',lat:11.20194,lng:119.41694},h3:{code:'CEB',lat:10.3075,lng:123.9795}};
@@ -306,6 +343,33 @@ const HOTELS={
     {id:"radisson-blu",name:"Radisson Blu Hotel, Cebu",lat:10.3098183,lng:123.9194217}],
 };
 
+/* What to do at each step — placeholder text until the real instructions are written */
+const HELP={
+  f1:{title:'Step 1 Pick a flight from Manila to Siargao',
+    body:'This is the most critical step. It connects your international flights to the domestic flights. When you are looking at international flights to MNL, take note of the arrival time at MNL then move the left marker to the arrival time of your international flight.',
+    steps:['Pick the date your flight will be arriving','Adjust the Landing picker <i class="tri" aria-hidden="true"></i> to the arrival time.','Select your flight','Click on Continue at the bottom of the page'],
+    bullets:['All flights from Manila to Siargao are in the morning.',
+      'The domestic terminal is a different building. Allow yourself at least 1.5 hours of layover time. The purple line <i class="sw wait"></i> in the flight list below.']},
+  h1:{title:'Step 2 Select your hotel in Siargao',
+    body:"If you don't like any of the hotels listed below, make sure you book something as close to General Luna as possible. This city is 45 minutes away from the airport so look for hotels that offer transport service. Once you are in General Luna, you can go to many places by walking. They also have tricycles everywhere.",
+    steps:['Pick a hotel','Click on Continue at the bottom of the page']},
+  f2:{title:'Step 3 Pick a flight from Siargao to El Nido',
+    body:'There are several options here and I would stick to flights under 7 hours. Also keep in mind that General Luna is 45 minutes away from the airport. If you have an early flight, just make sure to make arrangements with the hotel if they provide transportation.',
+    steps:['Pick a flight','Click on Continue at the bottom of the page']},
+  h2:{title:'Step 4 Pick a hotel in El Nido',
+    body:"I've never been to El Nido before but the airport is close to El Nido Beach. From what I've seen in videos, there are lots of places to walk to if you find a place close to El Nido beach. The ones listed here are Hanna's Inn, The Funny Lion and Morgan Villas. Check with your hotel if they provide transportation from the airport.",
+    steps:['Pick a hotel.','Click on Continue at the bottom of the page']},
+  f3:{title:'Step 5 Pick a flight to Cebu',
+    body:'There are only 2 flights to Cebu. If the flight is full, you can always choose a different date. Cebu Airport is fairly large and modern. Definitely more pleasant than Manila.',
+    steps:['Pick a flight.','Click on Continue at the bottom of the page']},
+  h3:{title:'Step 6 Pick a hotel in Cebu',
+    body:'This is our last stop. The hotel I chose is walking distance to SM which is a huge shopping mall. You can do your shopping and dining here.',
+    steps:['Pick Radisson Blu Hotel','Click on Continue at the bottom of the page']},
+  rv:{title:'Step 7 Review and submit your plan',
+    body:'Here is everything you picked. Check it over, then send it so we can see your plan.',
+    steps:['Check your flights and hotels below. Use Change to fix anything.','Enter your name and click Submit trip plan.','Book each flight and hotel using the details below.']}};
+const helpCard=id=>{const h=HELP[id];if(!h)return '';const o=typeof h==='string'?{title:'What to do here',body:h}:h;
+  return `<div class="help"><h4>${o.title}</h4><p>${o.body}</p>${o.steps?`<ol>${o.steps.map(b=>`<li>${b}</li>`).join('')}</ol>`:''}${o.bullets?`<h5>Things to consider</h5><ul>${o.bullets.map(b=>`<li>${b}</li>`).join('')}</ul>`:''}</div>`;};
 const $=s=>document.querySelector(s);
 const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -318,6 +382,9 @@ const toMin=t=>+t.slice(0,2)*60+ +t.slice(3,5);
 const peso=n=>'₱'+n.toLocaleString('en-US');
 const nights=(a,b)=>Math.round((dt(b)-dt(a))/864e5);
 const rowKey=(d,r)=>d+'|'+r[1]+'|'+(r[7]||'');
+const oneAirline=r=>!r[7]||r[2]===r[8]; // connections must stay on one airline for both legs (exact name match); nonstops always pass
+const rowsFor=(id,d)=>(DATA[id][d]||[]).filter(oneAirline);
+const cleanPlan=p=>{const q={...p};['f1','f2'].forEach(k=>{if(q[k]&&!(q[k].row&&oneAirline(q[k].row)))delete q[k];});return q;}; // a saved mixed-airline pick goes back to unchosen
 const toObj=r=>({dep:r[0],f1:r[1],a1:r[2],via:r[3],arr1:r[4],dep2:r[5],lay:r[6],f2:r[7],a2:r[8],arr:r[9],total:r[10]});
 
 /* ---------- state ---------- */
@@ -336,7 +403,7 @@ function choose(stepId,val){
   persist();
 }
 function persist(){
-  if(!dbRef){try{localStorage.setItem('ph27-plan',JSON.stringify(plan));setSave('saved','Saved on this device');}catch(e){setSave('local','Not saved · this browser blocks storage');}return;}
+  if(!dbRef){setSave('local','Not saved · picks reset when you reload');return;} // by design: every visit starts with nothing selected
   if(!canWrite){setSave('local','View only · your picks aren\'t saved');return;}
   setSave('saving','Saving…');
   const body={...plan,updatedAt:new Date().toISOString()};
@@ -351,13 +418,16 @@ const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function hotelOf(stepId){const p=plan[stepId];if(!p)return null;
   if(p.id==='other')return (p.name||'').trim()?{id:'other',name:p.name.trim(),link:(p.link||'').trim(),other:true}:null;
   return HOTELS[stepId].find(h=>h.id===p.id)||null;}
-const done=id=>!!plan[id]&&(id[0]!=='h'||!!hotelOf(id));
+const done=id=>id==='rv'?!!locked:!!plan[id]&&(id[0]!=='h'||!!hotelOf(id));
+const PICKS=['f1','h1','f2','h2','f3','h3']; // the six choices; step 7 only reviews them
+const nPicked=()=>PICKS.filter(done).length;
 function stayDates(i){ // hotel step index (0..2) -> {in,out}
   const fin=plan[['f1','f2','f3'][i]], fout=plan[['f2','f3',null][i]];
   return {in:fin?fin.date:null,out:fout?fout.date:null};
 }
 function stepSub(s){
   const p=plan[s.id];
+  if(s.kind==='review') return locked?'Submitted':nPicked()+' of 6 chosen';
   if(!p) return s.kind==='flight'?'Pick a flight':'Pick a hotel';
   if(s.kind==='flight'){const o=toObj(p.row);return short(p.date)+' · '+o.dep+'→'+o.arr;}
   const h=hotelOf(s.id);return h?esc(h.name):'Pick a hotel';
@@ -367,13 +437,13 @@ function stepSub(s){
 function renderNav(){
   const n=STEPS.filter(s=>done(s.id)).length;
   $('#bar').innerHTML=STEPS.map((s,i)=>`<span class="${done(s.id)?'done':''} ${i===cur?'cur':''}" title="${s.title}"></span>`).join('');
-  $('#pnow').textContent='Step '+(cur+1)+' of 6 · '+STEPS[cur].title;
+  $('#pnow').textContent='Step '+(cur+1)+' of '+STEPS.length+' · '+STEPS[cur].title;
   $('#pcount').textContent=n+' of 6 chosen';
   $('#steps').innerHTML=STOPS.map((st,si)=>`<div class="stop"><h2><span class="dot" style="background:var(--${st.key})"></span>${st.name}</h2>`+
     STEPS.map((s,i)=>s.stop!==si?'':`<button class="step ${done(s.id)?'done':''}" data-go="${i}" ${i===cur?'aria-current="step"':''} type="button">
-      <span class="tick">${done(s.id)?'✓':''}</span><span>${s.kind==='flight'?'Select your flight':'Select your hotel'}<small>${stepSub(s)}</small></span></button>`).join('')+'</div>').join('');
+      <span class="tick">${done(s.id)?'✓':''}</span><span>${s.kind==='flight'?'Select your flight':s.kind==='hotel'?'Select your hotel':'Review and submit'}<small>${stepSub(s)}</small></span></button>`).join('')+'</div>').join('');
   $('#chips').innerHTML=STEPS.map((s,i)=>`<button class="chip ${done(s.id)?'done':''}" data-go="${i}" ${i===cur?'aria-current="step"':''} type="button">
-    <span class="tick">${done(s.id)?'✓':i+1}</span>${STOPS[s.stop].name} ${s.kind}</button>`).join('');
+    <span class="tick">${done(s.id)?'✓':i+1}</span>${s.kind==='review'?'Submit':STOPS[s.stop].name+' '+s.kind}</button>`).join('');
   const c=$('#chips [aria-current]'); if(c) c.scrollIntoView({block:'nearest',inline:'center'});
 }
 
@@ -382,7 +452,7 @@ function flightRows(s){
   const days=Object.keys(DATA[s.id]);
   const day=ui.day[s.id]||(plan[s.id]&&plan[s.id].date)||days[0];
   ui.day[s.id]=day;
-  let rows=DATA[s.id][day].map(r=>({r,o:toObj(r),wait:s.sliders?toMin(r[0])-ui.arr:0}));
+  let rows=rowsFor(s.id,day).map(r=>({r,o:toObj(r),wait:s.sliders?toMin(r[0])-ui.arr:0}));
   if(s.sliders) rows=rows.filter(x=>x.wait>=0&&x.wait<=ui.wait);
   const sort=ui.sort[s.id]||(s.sliders?'door':'total');
   const key={door:x=>x.wait+x.o.total,total:x=>x.o.total,dep:x=>toMin(x.o.dep),arr:x=>toMin(x.o.arr)}[sort];
@@ -393,7 +463,7 @@ function renderFlight(s){
   const {days,day,sort}=flightRows(s);
   const sortOpts=(s.sliders?[['door','Shortest door to door']]:[]).concat([['total','Shortest trip'],['dep','Earliest departure'],['arr','Earliest arrival']]);
   return `
-  <div class="tabs" role="group" aria-label="Travel day">${days.map(d=>`<button class="tab" type="button" data-day="${d}" aria-pressed="${d===day}"><b>${short(d)}</b> · ${DATA[s.id][d].length}</button>`).join('')}</div>
+  <div class="tabs" role="group" aria-label="Travel day">${days.map(d=>`<button class="tab" type="button" data-day="${d}" aria-pressed="${d===day}"><b>${fmtDay(d)+', '+dt(d).getFullYear()}</b></button>`).join('')}</div>
   <div class="controls">
     ${s.sliders||s.byFrom?`
     <div class="ctl tl" id="tl">
@@ -401,7 +471,7 @@ function renderFlight(s){
       <div class="tl-track${s.sliders?'':' view'}" id="tlTrack">
         <div class="tl-rail"></div>
         ${s.sliders?'<div class="tl-band" id="tlBand" title="Drag to move the whole window"></div>':''}
-        ${[...new Set(DATA[s.id][day].map(r=>r[0]))].map(t=>`<span class="tl-dot" data-t="${toMin(t)}" style="left:${(toMin(t)/1440*100).toFixed(3)}%" title="${t}"></span>`).join('')}
+        ${[...new Set(rowsFor(s.id,day).map(r=>r[0]))].map(t=>`<span class="tl-dot" data-t="${toMin(t)}" style="left:${(toMin(t)/1440*100).toFixed(3)}%" title="${t}"></span>`).join('')}
         ${s.sliders?`<button type="button" class="tl-h" id="tlA" role="slider" aria-label="You land in Manila at" aria-valuemin="0" aria-valuemax="1435"><span class="tl-lbl" id="tlAL"></span></button>`:''}
         ${s.sliders?`<button type="button" class="tl-h" id="tlB" role="slider" aria-label="Latest you'll leave Manila" aria-valuemin="0" aria-valuemax="1439"><span class="tl-lbl" id="tlBL"></span></button>`:''}
       </div>
@@ -419,22 +489,18 @@ function renderFlightBody(s){
   const best=rows.length?Math.min(...rows.map(x=>x.o.total)):0;
   const showWait=s.sliders&&ui.arr>0;
   const maxT=rows.length?Math.max(...rows.map(x=>x.o.total+(showWait?x.wait:0))):1;
-  const legend=s.direct?'':`<div class="legend" aria-hidden="true">${showWait?'<span><i class="sw wait"></i>Wait in Manila</span>':''}<span><i class="sw fly"></i>Flying</span><span><i class="sw lay"></i>Layover</span></div>`;
-  const nSame=s.direct?0:rows.filter(x=>x.o.a1===x.o.a2).length;
+  const legend=s.sliders?`<div class="arrhead">These flights available if arriving at MNL at ${hm(ui.arr)}</div>`:''; // follows the Land handle
   return `
   ${legend}
-  <div class="meta"><span>${rows.length} ${s.direct?'nonstop flight':'connection'}${rows.length===1?'':'s'} on ${fmtDay(day)}${s.direct?'':` · <span style="color:var(--same);font-weight:600">${nSame} use one airline</span>`}</span>${pick&&pick.date!==day?`<span>Your pick is on ${short(pick.date)}</span>`:''}</div>
+  <div class="meta"><span>${rows.length} ${s.direct?'nonstop flight':'connection'}${rows.length===1?'':'s'} on ${fmtDay(day)}</span>${pick&&pick.date!==day?`<span>Your pick is on ${short(pick.date)}</span>`:''}</div>
   <div class="list" role="radiogroup" aria-label="Flights">
   ${rows.length?rows.slice(0,limit).map(({r,o,wait})=>{
-    const k=rowKey(day,r), on=k===pickKey, same=!s.direct&&o.a1===o.a2;
-    const A1=same?`<b>${o.a1}</b>`:o.a1, A2=same?`<b>${o.a2}</b>`:o.a2;
-    return `<button class="opt${same?' same':''}" type="button" role="radio" aria-checked="${on}" data-pick="${k}">
+    const k=rowKey(day,r), on=k===pickKey, A1=o.a1, A2=o.a2;
+    return `<button class="opt" type="button" role="radio" aria-checked="${on}" data-pick="${k}">
       <span class="radio"></span>
-      <span><span class="times">${o.dep}<span class="arr">→</span>${o.arr}</span>${same?`<span class="pill same">Same airline · ${o.a1}</span>`:''}
-        <span class="legs">${s.direct?`<span>${o.f1} · ${o.a1}</span><span>Nonstop</span>`:
-          `<span>${o.f1} ${A1}</span><span>· <span class="via" style="color:var(--${o.via==='CEB'?'ceb':o.via==='CRK'?'iao':'eni'})">${o.via}</span> ${o.arr1}–${o.dep2} (${dur(o.lay)} layover)</span><span>· ${o.f2} ${A2}</span>`}
-          ${s.sliders&&ui.arr>0?`<span>· wait in MNL ${dur(wait)}</span>`:''}</span></span>
+      <span><span class="cair">Airlines: ${o.a2&&o.a2!==o.a1?o.a1+' + '+o.a2:o.a1}</span><span class="times">${o.dep}<span class="arr">→</span>${o.arr}</span>${s.direct?`<span class="legs"><span>${o.f1} · nonstop</span></span>`:''}</span>
       ${s.direct?'':segBar(o,showWait?wait:0,maxT)}
+      ${on&&showWait&&wait<60?'<span class="miss" role="alert">This is not enough time to get from the international terminal to the domestic terminal. You will miss your connecting flight!</span>':''}
       <span class="total"><span class="mono">${dur(s.sliders&&ui.arr>0?wait+o.total:o.total)}</span><small>${s.sliders&&ui.arr>0?'door to door':'total'}</small>${o.total===best&&!s.direct?'<br><span class="pill best">Fastest</span>':''}</span>
     </button>`;}).join(''):`<div class="empty">${s.byFrom?'No flights leave this early. Drag “Leave by” later.':'No flights fit these settings. Try a later landing time or a longer wait.'}</div>`}
   </div>
@@ -444,12 +510,13 @@ function segBar(o,wait,maxT){
   const span=(a,b)=>{let d=toMin(b)-toMin(a);return d<0?d+1440:d;};
   const f1=span(o.dep,o.arr1), lay=o.lay, f2=span(o.dep2,o.arr);
   const w=m=>(m/maxT*100).toFixed(2)+'%';
+  const key=(c,t)=>`<span><i class="sw ${c}"></i>${t}</span>`; // per-card legend, same order as the bar
   const parts=[wait?`<span class="seg wait" style="width:${w(wait)}" title="Wait in Manila ${dur(wait)}"></span>`:'',
     `<span class="seg fly" style="width:${w(f1)}" title="${o.f1} ${dur(f1)}"></span>`,
-    `<span class="seg lay" style="width:${w(lay)}" title="Layover in ${o.via} ${dur(lay)}"></span>`,
+    `<span class="seg lay" style="width:${w(lay)}" title="Layover in ${o.via} ${o.arr1}–${o.dep2} (${dur(lay)})"></span>`,
     `<span class="seg fly" style="width:${w(f2)}" title="${o.f2} ${dur(f2)}"></span>`].join('');
   return `<span class="segbar"><span class="seg-track" role="img" aria-label="Flying ${dur(f1+f2)}, layover ${dur(lay)}${wait?', wait in Manila '+dur(wait):''}">${parts}</span>
-    <span class="seg-txt">Flying ${dur(f1+f2)} · Layover ${dur(lay)}${wait?' · MNL wait '+dur(wait):''}</span></span>`;
+    <span class="seg-key">${wait?key('wait',`Layover in MNL (${dur(wait)})`):''}${key('fly',`${o.f1} (${dur(f1)})`)}${key('lay',`Layover in ${o.via} (${dur(lay)})`)}${key('fly',`${o.f2} (${dur(f2)})`)}</span></span>`;
 }
 function renderHotel(s){
   const i=+s.id[1]-1, d=stayDates(i), pick=plan[s.id];
@@ -490,7 +557,7 @@ function updateTl(){
   const st=STEPS[cur];
   if(!st.sliders){ // view only: dots show when flights leave across the day
     tr.querySelectorAll('.tl-dot').forEach(d=>d.classList.add('in'));
-    const rows=DATA[st.id][ui.day[st.id]]||[], times=new Set(rows.map(r=>r[0]));
+    const rows=rowsFor(st.id,ui.day[st.id]), times=new Set(rows.map(r=>r[0]));
     $('#tlRead').innerHTML=`<b>${times.size}</b> departure time${times.size===1?'':'s'} · <b>${rows.length}</b> ${st.direct?'flight':'connection'}${rows.length===1?'':'s'}`;
     return;
   }
@@ -506,7 +573,7 @@ function updateTl(){
   AL.className='tl-lbl'+(a/1440*w<50?' edgeL':'');
   BL.className='tl-lbl'+((1440-b)/1440*w<70?' edgeR':'')+(gap<150?' up':'');
   tr.querySelectorAll('.tl-dot').forEach(d=>{const t=+d.dataset.t;d.classList.toggle('in',t>=a&&t<=b);});
-  const n=(DATA.f1[ui.day.f1]||[]).filter(r=>{const t=toMin(r[0]);return t>=a&&t<=b;}).length;
+  const n=rowsFor('f1',ui.day.f1).filter(r=>{const t=toMin(r[0]);return t>=a&&t<=b;}).length;
   $('#tlRead').innerHTML=`Wait up to <b>${dur(b-a)}</b> · <b>${n}</b> connection${n===1?'':'s'}`;
 }
 function setWin(arr,end){
@@ -575,15 +642,18 @@ document.addEventListener('keydown',e=>{
 function renderWork(){
   const s=STEPS[cur], st=STOPS[s.stop];
   $('#work').innerHTML=`
-  <div class="work-head"><div><div class="eyebrow" style="color:var(--${st.key})">${st.name} · ${s.kind==='flight'?'Flight':'Hotel'}</div><h3>${s.title}</h3></div>
+  <div class="work-head"><div><div class="eyebrow" style="color:var(--${st.key})">${s.kind==='review'?'Last step':st.name+' · '+(s.kind==='flight'?'Flight':'Hotel')}</div><h3>${s.title}</h3></div>
     ${s.route?`<span class="route">${s.route}</span>`:''}</div>
-  ${s.kind==='flight'?renderFlight(s):renderHotel(s)}
+  ${helpCard(s.id)}
+  ${s.kind==='flight'?renderFlight(s):s.kind==='hotel'?renderHotel(s):renderReview()}
   <div class="nav"><button class="btn" type="button" data-step="-1" ${cur===0?'disabled':''}>Back</button>
-    <button class="btn primary" type="button" data-step="1" ${!done(s.id)?'disabled':''}>${cur===5?'See summary':'Continue'}</button></div>`;
+    <button class="btn primary" type="button" data-step="1" ${!done(s.id)?'disabled':''}>Continue</button></div>`;
   updateTl();
   $('#mBack').disabled=cur===0;
   $('#mNext').disabled=!done(s.id);
-  $('#mNext').textContent=cur===5&&done(s.id)?'See summary':(done(s.id)?'Continue':(s.kind==='flight'?'Pick a flight':'Pick a hotel'));
+  $('#mNext').textContent='Continue'; // always Continue; greyed out until this step is chosen
+  $('#mNext').hidden=s.kind==='review'; // last step: Back only, submit happens on the page
+  if(s.kind==='review') updateSubmit();
 }
 
 /* ---------- Google Form submission ---------- */
@@ -626,7 +696,7 @@ try{Object.assign(sub,JSON.parse(localStorage.getItem('ph27-sub')||'{}'));}catch
 const keepSub=()=>{try{localStorage.setItem('ph27-sub',JSON.stringify(sub));}catch(e){}};
 function updateSubmit(msg,cls){
   const box=document.getElementById('submitBox'); if(!box)return;
-  const n=STEPS.filter(s=>done(s.id)).length, named=sub.name.trim().length>0, ready=n===6&&named;
+  const n=nPicked(), named=sub.name.trim().length>0, ready=n===6&&named;
   const b=$('#subBtn'), a=$('#subLink'), h=$('#subHint');
   b.disabled=!ready; b.hidden=IN_CLAUDE&&ready; a.hidden=!(IN_CLAUDE&&ready);
   if(locked){
@@ -656,37 +726,46 @@ function flightText(p){const o=toObj(p.row);
              :`${fmtDay(p.date)} · ${o.f1} (${o.a1}) ${o.dep}→${o.arr} · nonstop ${dur(o.total)}`;}
 function hotelText(i){const s=STEPS[i*2+1];const h=hotelOf(s.id);if(!h)return null;const d=stayDates(i);
   return {h,d};}
-function renderSum(){
-  const cards=STOPS.map((st,i)=>{
-    const fs=STEPS[i*2], fp=plan[fs.id], ht=hotelText(i);
-    let fHtml='<span class="todo">Not chosen yet</span>';
-    if(fp){const o=toObj(fp.row);fHtml=`<div class="val"><b>${fmtDay(fp.date)}</b> · ${o.dep} → ${o.arr}</div>
-      <div class="val mono">${o.via?`${o.f1} ${o.dep}–${o.arr1} ${o.via} · ${o.f2} ${o.dep2}–${o.arr}`:`${o.f1} ${o.dep}–${o.arr} nonstop`}</div>`;}
-    let hHtml='<span class="todo">Not chosen yet</span>';
-    if(ht){hHtml=`<div class="val"><b>${esc(ht.h.name)}</b>${ht.h.other?' <span class="pill">not on the list</span>':''}</div><div class="val">${ht.d.in?fmtDay(ht.d.in):'?'} → ${ht.d.out?fmtDay(ht.d.out):'check-out not set'}${ht.d.in&&ht.d.out?` · ${nights(ht.d.in,ht.d.out)} nights`:''}</div>`;}
-    return `<div class="card" style="--c:var(--${st.key});--soft:var(--${st.key}-soft)">
-      <h3>${st.name}</h3>
-      <div class="row"><span class="lbl">Book your flight using</span>${fHtml}<button class="edit" type="button" data-go="${i*2}">${locked?'View':fp?'Change':'Choose'} flight</button></div>
-      <div class="row"><span class="lbl">Book your hotel using</span>${hHtml}<button class="edit" type="button" data-go="${i*2+1}">${locked?'View':ht?'Change':'Choose'} hotel</button></div>
-    </div>`;}).join('');
-  if(!document.getElementById('sumCards')){
-    $('#sum').innerHTML=`<div class="sum-head"><h2>Booking summary</h2><button class="copy" type="button" id="copyBtn">Copy</button></div>
-    <div class="cards" id="sumCards"></div>
+const CITY={MNL:'Manila',IAO:'Siargao',ENI:'El Nido',CEB:'Cebu',CRK:'Clark',DVO:'Davao'};
+const apt=c=>(CITY[c]||c)+' ('+c+')';
+function renderReview(){
+  const stops=STOPS.slice(0,3).map((st,i)=>{
+    const fs=STEPS[i*2], fp=plan[fs.id], ht=hotelText(i), fIdx=i*2, hIdx=i*2+1;
+    const back=(idx,what)=>`<div class="rv-todo"><span>No ${what} chosen yet.</span><button class="btn" type="button" data-go="${idx}">Go back to Step ${idx+1}</button></div>`;
+    let f=back(fIdx,'flight');
+    if(fp){const o=toObj(fp.row);
+      f=`<span class="rv-line"><b>${longDay(fp.date)}</b> · ${o.a2&&o.a2!==o.a1?o.a1+' + '+o.a2:o.a1}</span>`+
+        (o.via?`<span class="rv-line"><span class="mono">${o.f1}</span> ${apt(fs.from)} ${o.dep} → ${apt(o.via)} ${o.arr1}</span>
+         <span class="rv-line"><span class="mono">${o.f2}</span> ${apt(o.via)} ${o.dep2} → ${apt(fs.to)} ${o.arr}</span>
+         <span class="rv-line sub">${dur(o.lay)} layover in ${CITY[o.via]||o.via} · ${dur(o.total)} total</span>`
+        :`<span class="rv-line"><span class="mono">${o.f1}</span> ${apt(fs.from)} ${o.dep} → ${apt(fs.to)} ${o.arr}</span><span class="rv-line sub">Nonstop · ${dur(o.total)}</span>`)+
+        `<button class="edit" type="button" data-go="${fIdx}">${locked?'View':'Change'} flight</button>`;}
+    let h=back(hIdx,'hotel');
+    if(ht){h=`<span class="rv-line"><b>${esc(ht.h.name)}</b>${ht.h.other?' <span class="pill">not on the list</span>':''}</span>
+        <span class="rv-line sub">Check in ${ht.d.in?longDay(ht.d.in):'?'}${ht.d.out?` · check out ${longDay(ht.d.out)} · ${nights(ht.d.in,ht.d.out)} nights`:' · check-out not set'}</span>`+
+        (ht.h.lat?`<a class="maplink" href="${mapsURL(ht.h)}" target="_blank" rel="noopener">Open in My Maps ↗</a>`:'')+
+        (ht.h.other&&ht.h.link?`<a class="maplink" href="${esc(ht.h.link)}" target="_blank" rel="noopener">Open your link ↗</a>`:'')+
+        `<button class="edit" type="button" data-go="${hIdx}">${locked?'View':'Change'} hotel</button>`;}
+    return `<section class="rv-stop" style="--c:var(--${st.key});--soft:var(--${st.key}-soft)">
+      <h5><span class="dot" style="background:var(--${st.key})"></span>${st.name}</h5>
+      <div class="rv-item"><span class="rv-lbl">Book this flight</span>${f}</div>
+      <div class="rv-item"><span class="rv-lbl">Book this hotel</span>${h}</div>
+    </section>`;}).join('');
+  return `<div class="rv">
+    <div class="rv-head"><h4>Your trip</h4><button class="copy" type="button" id="copyBtn">Copy</button></div>
+    ${stops}
     <form class="submit" id="submitBox" novalidate>
       <h3>Submit your plan</h3>
-      <label for="subName">Your name<input id="subName" autocomplete="name" placeholder="e.g. Reggie Quindoy"></label>
-      <label for="subEmail">Email (optional)<input id="subEmail" type="email" autocomplete="email" placeholder="you@example.com"></label>
+      <label for="subName">Your name<input id="subName" autocomplete="name" placeholder="e.g. Reggie Quindoy" value="${esc(sub.name)}"></label>
+      <label for="subEmail">Email (optional)<input id="subEmail" type="email" autocomplete="email" placeholder="you@example.com" value="${esc(sub.email)}"></label>
       <button class="btn primary" id="subBtn" type="submit" disabled>Submit trip plan</button>
       <a class="btn primary" id="subLink" href="#" target="_blank" rel="noopener" hidden>Open form to submit</a>
       <div class="hint" id="subHint" aria-live="polite"></div>
-    </form>`;
-    $('#subName').value=sub.name; $('#subEmail').value=sub.email;
-  }
-  $('#sumCards').innerHTML=cards;
-  updateSubmit();
+    </form>
+  </div>`;
 }
 function summaryText(){
-  return STOPS.map((st,i)=>{const fp=plan[STEPS[i*2].id],ht=hotelText(i);
+  return STOPS.slice(0,3).map((st,i)=>{const fp=plan[STEPS[i*2].id],ht=hotelText(i);
     return `${st.name}\n  Flight: ${fp?flightText(fp):'not chosen'}\n  Hotel: ${ht?`${ht.h.name}, ${ht.d.in?fmtDay(ht.d.in):'?'} to ${ht.d.out?fmtDay(ht.d.out):'?'}`:'not chosen'}`;}).join('\n\n');
 }
 
@@ -694,9 +773,9 @@ function render(){
   document.body.classList.toggle('locked',!!locked);
   const lb=$('#lockbar'); lb.hidden=!locked;
   if(locked) lb.innerHTML=`<b>Plan submitted ${locked.at}.</b><span>To plan again, open this page in a new tab.</span>`;
-  renderNav();renderWork();renderSum();}
-function go(i){if(i>5){document.getElementById('sum').scrollIntoView({behavior:'smooth',block:'start'});return;}
-  cur=Math.max(0,Math.min(5,i));render();
+  renderNav();renderWork();}
+function go(i){
+  cur=Math.max(0,Math.min(STEPS.length-1,i));render();
   if(window.matchMedia('(max-width:760px)').matches) window.scrollTo({top:0,behavior:'smooth'});}
 
 /* ---------- events (delegated) ---------- */
@@ -729,8 +808,8 @@ document.addEventListener('input',e=>{
     const id=STEPS[cur].id; plan={...plan,[id]:{id:'other',name:$('#otherName').value,link:$('#otherLink').value}};
     const ok=done(id); $('#otherHint').textContent=ok?'':'Type the hotel name to complete this step.';
     $('#mNext').disabled=!ok; const wb=document.querySelector('.work .nav .btn.primary'); if(wb)wb.disabled=!ok;
-    if(ok)$('#mNext').textContent=cur===5?'See summary':'Continue'; else $('#mNext').textContent='Pick a hotel';
-    renderNav(); renderSum();
+    $('#mNext').textContent='Continue';
+    renderNav();
     clearTimeout(otherTimer); otherTimer=setTimeout(persist,600); // one save per pause in typing
     return;}
   if(e.target.id==='subName'||e.target.id==='subEmail'){sub.name=$('#subName').value;sub.email=$('#subEmail').value;keepSub();updateSubmit();}
@@ -745,12 +824,11 @@ render();
 
 /* ---------- shared saving ---------- */
 (async()=>{
-  let db=null;
-  try{ db=window.claude&&window.claude.use?await window.claude.use('db'):null; }catch(e){db=null;}
+  const db=null; // picks are never restored or shared: every visit and every reload starts blank
+  try{localStorage.removeItem('ph27-plan');}catch(e){} // clear picks saved by older versions
   if(!db){ // hosted elsewhere (or signed out): keep each visitor's picks in their own browser
     if(locked){setSave('saved','Submitted');return;}
-    try{const p=JSON.parse(localStorage.getItem('ph27-plan')||'null');if(p&&typeof p==='object'){plan=p;render();}
-      setSave('saved','Saved on this device');}catch(e){setSave('local','Not saved · this browser blocks storage');}
+    setSave('local','Not saved · picks reset when you reload');
     return;}
   dbRef=db.doc('plans/main');
   canWrite=true;
@@ -762,7 +840,7 @@ render();
     if(snap.metadata&&snap.metadata.hasPendingWrites)return;
     const d=snap.exists?snap.data():{};const next={};
     ['f1','h1','f2','h2','f3','h3'].forEach(k=>{if(d&&d[k])next[k]=d[k];});
-    if(JSON.stringify(next)!==JSON.stringify(plan)){plan=next;render();}
+    const nx=cleanPlan(next);if(JSON.stringify(nx)!==JSON.stringify(plan)){plan=nx;render();}
     if(!canWrite)setSave('local','View only · you can look but not change picks');
   },err=>{setSave('local','Saving unavailable right now');});
 })();
