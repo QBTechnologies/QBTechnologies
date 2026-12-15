@@ -764,9 +764,22 @@ function renderReview(){
     </form>
   </div>`;
 }
-function summaryText(){
-  return STOPS.slice(0,3).map((st,i)=>{const fp=plan[STEPS[i*2].id],ht=hotelText(i);
-    return `${st.name}\n  Flight: ${fp?flightText(fp):'not chosen'}\n  Hotel: ${ht?`${ht.h.name}, ${ht.d.in?fmtDay(ht.d.in):'?'} to ${ht.d.out?fmtDay(ht.d.out):'?'}`:'not chosen'}`;}).join('\n\n');
+function summaryText(){ // plain-text plan for the Copy button
+  const parts=STOPS.slice(0,3).map((st,i)=>{
+    const fs=STEPS[i*2], fp=plan[fs.id], ht=hotelText(i), L=[st.name.toUpperCase()];
+    if(fp){const o=toObj(fp.row), air=o.a2&&o.a2!==o.a1?o.a1+' + '+o.a2:o.a1;
+      L.push(`Book your flight with ${air} from ${apt(fs.from)} to ${apt(fs.to)} on ${longDay(fp.date)}`);
+      if(o.via){L.push(`  ${o.f1}  ${apt(fs.from)} ${o.dep} → ${apt(o.via)} ${o.arr1}`,
+                       `  ${o.f2}  ${apt(o.via)} ${o.dep2} → ${apt(fs.to)} ${o.arr}`,
+                       `  ${dur(o.lay)} layover in ${CITY[o.via]||o.via} · ${dur(o.total)} total`);}
+      else L.push(`  ${o.f1}  ${apt(fs.from)} ${o.dep} → ${apt(fs.to)} ${o.arr}`,`  Nonstop · ${dur(o.total)}`);}
+    else L.push('Flight not chosen yet');
+    if(ht){L.push(`Book your hotel: ${ht.h.name}${ht.h.other?' (not on the list)':''}`);
+      if(ht.h.other&&ht.h.link)L.push('  '+ht.h.link);
+      L.push('  Check in '+(ht.d.in?longDay(ht.d.in):'?')+(ht.d.out?` · check out ${longDay(ht.d.out)} · ${nights(ht.d.in,ht.d.out)} nights`:' · check-out not set'));}
+    else L.push('Hotel not chosen yet');
+    return L.join('\n');});
+  return 'Philippines 2027 trip plan\n\n'+parts.join('\n\n');
 }
 
 function render(){
